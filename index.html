@@ -1,42 +1,131 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sylhet Flood Hero - XR Rescue</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sylhet Flood Hero V2 - XR Rescue</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
-body{background:#0ea5e9;overflow:hidden}
-#game{width:100vw;height:100vh;position:relative;background:linear-gradient(#87CEEB,#0ea5e9)}
-#water{position:absolute;bottom:0;width:100%;height:65%;background:#0284c7}
-#boat{position:absolute;bottom:35%;left:45%;font-size:70px;z-index:10}
-.person{position:absolute;font-size:48px;z-index:5}
-.house{position:absolute;bottom:60%;font-size:55px}
-#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;color:white;font-weight:bold;font-size:18px;z-index:20}
-#controls{position:absolute;bottom:15px;left:0;right:0;display:flex;justify-content:center;gap:15px;z-index:20}
-button{padding:15px 25px;font-size:22px;border:none;border-radius:15px;background:#f97316;color:white;font-weight:bold}
-#start{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:30;text-align:center;padding:20px}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Hind Siliguri',Arial,sans-serif;background:#0a3d62;overflow:hidden;user-select:none}
+#game{position:relative;width:100vw;height:100vh;overflow:hidden;background:linear-gradient(to bottom,#87CEEB 0%,#a8d8f0 35%,#2e86de 35%,#1a6bb3 100%)}
+#sky{position:absolute;top:0;left:0;width:100%;height:35%;overflow:hidden}
+.cloud{position:absolute;background:white;border-radius:50px;opacity:.9;animation:cloudMove linear infinite}
+@keyframes cloudMove{from{left:-150px}to{left:110%}}
+.rain{position:absolute;width:2px;height:18px;background:rgba(255,255,255,.7);animation:rainFall .6s linear infinite}
+@keyframes rainFall{to{transform:translateY(40vh)}}
+#houses{position:absolute;top:22%;left:0;width:100%;height:14%;display:flex;justify-content:space-around;align-items:flex-end}
+.house{font-size:55px;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.2));animation:houseBob 3s ease-in-out infinite}
+@keyframes houseBob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+#hud{position:absolute;top:0;left:0;width:100%;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,#ff6b35,#f7931e);color:white;font-weight:900;font-size:18px;z-index:20;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+#levelBadge{background:white;color:#ff6b35;padding:4px 10px;border-radius:20px;font-size:14px}
+#water{position:absolute;top:35%;left:0;width:100%;height:65%;background:linear-gradient(to bottom,#2e86de,#0a5aa8);overflow:hidden}
+.wave{position:absolute;left:-50%;width:200%;height:22px;background:rgba(255,255,255,.25);border-radius:50%;animation:waveMove 3s linear infinite}
+@keyframes waveMove{0%{transform:translateX(0)}100%{transform:translateX(50px)}}
+.person{position:absolute;font-size:42px;z-index:10;cursor:pointer;transition:transform .2s;animation:personWave 1s ease-in-out infinite;text-align:center}
+@keyframes personWave{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+.person span{display:block;font-size:11px;background:#ff4757;color:white;padding:2px 6px;border-radius:10px;font-weight:bold;margin-top:-4px;animation:blink 0.8s infinite}
+@keyframes blink{50%{opacity:.6}}
+.person.rescued{animation:flyUp .6s forwards}
+@keyframes flyUp{to{transform:translateY(-200px) scale(1.5);opacity:0}}
+#boat{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);font-size:78px;z-index:15;transition:left .15s;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));animation:boatBob 1.2s ease-in-out infinite}
+@keyframes boatBob{0%,100%{transform:translateX(-50%) rotate(-2deg) translateY(0)}50%{transform:translateX(-50%) rotate(2deg) translateY(-6px)}}
+#boatWake{position:absolute;bottom:85px;left:50%;width:130px;height:14px;background:rgba(255,255,255,.5);border-radius:50%;transform:translateX(-50%)}
+#controls{position:absolute;bottom:0;left:0;width:100%;display:flex;gap:8px;padding:10px;background:rgba(0,0,0,.15);z-index:30}
+.btn{flex:1;padding:16px 5px;border:none;border-radius:16px;font-size:20px;font-weight:900;cursor:pointer;color:white;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+#leftBtn{background:#ff6b35}#rescueBtn{background:#2ed573;font-size:22px}#rightBtn{background:#ff6b35}
+#startScreen,#endScreen{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,61,98,.95),rgba(46,134,222,.95));display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;text-align:center;padding:20px;z-index:50}
+#startScreen h1{font-size:38px;line-height:1.1;text-shadow:3px 3px 0 #ff6b35}
+#startScreen p{margin:12px 0;font-size:17px;line-height:1.5;opacity:.95}
+.bigBtn{background:#2ed573;color:white;border:none;padding:18px 40px;font-size:24px;font-weight:900;border-radius:50px;box-shadow:0 6px 0 #1e8449;cursor:pointer;margin-top:10px}
+.bigBtn:active{transform:translateY(4px)}
+.badge{background:#ffeaa7;color:#2d3436;padding:6px 14px;border-radius:20px;font-weight:900;margin:5px;display:inline-block}
+#scorePop{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:50px;font-weight:900;color:#ffeaa7;text-shadow:3px 3px 0 #e17055;z-index:40;pointer-events:none;opacity:0}
 </style>
 </head>
 <body>
 <div id="game">
-<div id="hud"><span>Score: <span id="score">0</span></span><span><span id="time">60</span>s</span><span>Rescued: <span id="saved">0</span>/5</span></div>
-<div class="house" style="left:5%">🏠</div>
-<div class="house" style="left:80%">🏠</div>
-<div class="house" style="left:35%">🏠</div>
-<div id="water"></div>
-<div id="boat">🚤</div>
-<div id="controls"><button onclick="move(-1)">⬅️ বামে</button><button onclick="rescue()">🛟 বাঁচাও</button><button onclick="move(1)">ডানে ➡️</button></div>
-<div id="start"><h1>🌊 Sylhet Flood Hero<br>XR Rescue</h1><p>সিলেটে বন্যা! ছাদে আটকে থাকা মানুষদের নৌকা দিয়ে বাঁচাও!<br>৫ জনকে বাঁচালেই তুমি হিরো!</p><button onclick="startGame()">▶️ খেলা শুরু করো</button><p>Made by Md Shamim Uddin, Bangladesh<br>For PICO XR Hackathon</p></div>
+<div id="sky"></div>
+<div id="houses"><div class="house">🏠</div><div class="house">🛖</div><div class="house">🏠</div><div class="house">🕌</div><div class="house">🏠</div></div>
+<div id="hud"><div>⭐ <span id="score">0</span></div><div id="levelBadge">LEVEL 1 - ফেঞ্চুগঞ্জ</div><div>⏰ <span id="timer">60</span>s</div><div>🧑 <span id="rescued">0</span>/5</div></div>
+<div id="water"><div class="wave" style="top:5px"></div><div class="wave" style="top:35px;animation-delay:.5s"></div><div class="wave" style="top:70px;animation-delay:1s"></div></div>
+<div id="boatWake"></div><div id="boat">🚤</div>
+<div id="scorePop">+100 🎉</div>
+<div id="controls"><button class="btn" id="leftBtn">⬅️ বামে</button><button class="btn" id="rescueBtn">🛟 বাঁচাও!</button><button class="btn" id="rightBtn">ডানে ➡️</button></div>
+<div id="startScreen"><div style="font-size:70px">🚤🌊</div><h1>SYLHET<br>FLOOD HERO</h1><div><span class="badge">V2 - NEW GRAPHICS</span><span class="badge">🌧️ বৃষ্টি + ঢেউ</span></div><p>সিলেটে বন্যা! ৬০ সেকেন্ডে ৫ জনকে বাঁচাও।<br>নৌকা চালাও, মানুষের কাছে গিয়ে <b>বাঁচাও</b> চাপ দাও।</p><p style="font-size:14px">🎮 Level 1: ফেঞ্চুগঞ্জ | Level 2: সিলেট শহর | Level 3: সুনামগঞ্জ</p><button class="bigBtn" onclick="startGame()">▶️ খেলা শুরু করো</button><p style="font-size:13px;margin-top:10px">Made by Md Shamim Uddin | SHTV24 | PICO Hackathon</p></div>
+<div id="endScreen" style="display:none"><div id="endEmoji" style="font-size:80px">🏆</div><h1 id="endTitle">তুমি হিরো!</h1><p id="endText"></p><div id="endScore" style="font-size:32px;font-weight:900;color:#ffeaa7"></div><button class="bigBtn" onclick="location.reload()">🔄 আবার খেলো</button><button class="bigBtn" style="background:#ff6b35;box-shadow:0 6px 0 #c0392b" onclick="shareGame()">📤 শেয়ার করো</button></div>
 </div>
 <script>
-let x=45,score=0,saved=0,timeLeft=60,playing=false,people=[];
-function speak(t){try{let u=new SpeechSynthesisUtterance(t);u.lang='bn-BD';speechSynthesis.speak(u);}catch(e){}}
-function startGame(){document.getElementById('start').style.display='none';playing=true;speak('সিলেটে বন্যা! মানুষকে বাঁচাও!');spawnPeople();let tm=setInterval(()=>{if(!playing){clearInterval(tm);return}timeLeft--;document.getElementById('time').textContent=timeLeft;if(timeLeft<=0)endGame(false);},1000);}
-function spawnPeople(){[10,30,55,75,90].forEach((p,i)=>{let d=document.createElement('div');d.className='person';d.textContent='🧑‍🦰';d.style.left=p+'%';d.style.bottom='62%';document.getElementById('game').appendChild(d);people.push({el:d,pos:p,saved:false});});}
-function move(dir){if(!playing)return;x+=dir*8;if(x<0)x=0;if(x>88)x=88;document.getElementById('boat').style.left=x+'%';}
-function rescue(){if(!playing)return;let f=null;people.forEach(p=>{if(!p.saved&&Math.abs(p.pos-x)<10)f=p;});if(f){f.saved=true;f.el.textContent='✅';saved++;score+=100;document.getElementById('saved').textContent=saved;document.getElementById('score').textContent=score;speak('বাহ! একজনকে বাঁচালে!');if(saved>=5)endGame(true);}else{speak('আরো কাছে যাও!');}}
-function endGame(w){playing=false;alert(w?'🎉 তুমি হিরো! ৫ জনকে বাঁচাইছো! Score: '+score:'⏰ সময় শেষ! তুমি '+saved+' জনকে বাঁচাইছো।');location.reload();}
+let score=0,rescued=0,time=60,boatX=50,gameOn=false,timerInt,level=1;
+let people=[
+{emoji:'👶',label:'বাঁচাও!'}, {emoji:'👵',label:'Help!'}, {emoji:'🧕',label:'বাঁচাও!'}, {emoji:'👦',label:'Help!'}, {emoji:'👨‍🦰',label:'বাঁচাও!'}
+];
+function makeSky(){
+let sky=document.getElementById('sky');
+for(let i=0;i<5;i++){let c=document.createElement('div');c.className='cloud';c.style.top=(Math.random()*60)+'px';c.style.width=(70+Math.random()*80)+'px';c.style.height='28px';c.style.animationDuration=(18+Math.random()*15)+'s';sky.appendChild(c)}
+for(let i=0;i<40;i++){let r=document.createElement('div');r.className='rain';r.style.left=(Math.random()*100)+'%';r.style.top=(Math.random()*30)+'%';r.style.animationDelay=(Math.random())+'s';sky.appendChild(r)}
+}
+function speak(t){try{let u=new SpeechSynthesisUtterance(t);u.lang='bn-BD';u.rate=1.1;speechSynthesis.speak(u)}catch(e){}}
+function playBeep(){try{let a=new (window.AudioContext||window.webkitAudioContext)();let o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>o.stop(),150)}catch(e){}}
+function spawnPeople(){
+let water=document.getElementById('water');
+water.querySelectorAll('.person').forEach(e=>e.remove());
+people.forEach((p,i)=>{
+let d=document.createElement('div');d.className='person';d.innerHTML=p.emoji+'<span>'+p.label+'</span>';d.style.left=(8+i*18)+'%';d.style.top=(10+Math.random()*30)+'%';d.dataset.idx=i;water.appendChild(d);
+});
+}
+function moveBoat(dir){boatX=Math.max(5,Math.min(90,boatX+dir*10));document.getElementById('boat').style.left=boatX+'%';document.getElementById('boatWake').style.left=boatX+'%';}
+function tryRescue(){
+if(!gameOn) return;
+let boat=document.getElementById('boat').getBoundingClientRect();
+let found=false;
+document.querySelectorAll('.person').forEach(p=>{
+let r=p.getBoundingClientRect();
+if(Math.abs(r.left-boat.left)<90 && !p.classList.contains('rescued')){
+p.classList.add('rescued');rescued++;score+=100;found=true;
+setTimeout(()=>p.remove(),600);
+showPop();playBeep();speak('আলহামদুলিল্লাহ, একজনকে বাঁচাইলা!');
+document.getElementById('score').innerText=score;
+document.getElementById('rescued').innerText=rescued;
+if(rescued>=5) winGame();
+}
+});
+if(!found) speak('আরো কাছে যাও ভাই!');
+}
+function showPop(){let s=document.getElementById('scorePop');s.style.opacity=1;s.style.transition='none';s.style.transform='translate(-50%,-50%) scale(1)';setTimeout(()=>{s.style.transition='all .5s';s.style.opacity=0;s.style.transform='translate(-50%,-80%) scale(1.3)'},100)}
+function startGame(){
+document.getElementById('startScreen').style.display='none';gameOn=true;makeSky();spawnPeople();speak('সিলেটে বন্যা, সবাইকে বাঁচাও!');
+timerInt=setInterval(()=>{
+time--;document.getElementById('timer').innerText=time;
+if(time<=10) document.getElementById('timer').style.color='#ff4757';
+if(time<=0) endGame(false);
+},1000);
+}
+function winGame(){
+gameOn=false;clearInterval(timerInt);
+document.getElementById('endScreen').style.display='flex';
+document.getElementById('endEmoji').innerText='🏆🎉';
+document.getElementById('endTitle').innerText='তুমি সিলেটের হিরো!';
+document.getElementById('endText').innerText='৫ জনকে বাঁচাইছো! তুমি আসল হিরো ভাই!';
+document.getElementById('endScore').innerText='Score: '+score;
+speak('অভিনন্দন, তুমি সিলেটের হিরো!');
+}
+function endGame(win){
+gameOn=false;clearInterval(timerInt);
+document.getElementById('endScreen').style.display='flex';
+document.getElementById('endEmoji').innerText='😢';
+document.getElementById('endTitle').innerText='সময় শেষ!';
+document.getElementById('endText').innerText='তুমি '+rescued+' জনকে বাঁচাইছো। আবার চেষ্টা করো!';
+document.getElementById('endScore').innerText='Score: '+score;
+}
+function shareGame(){let t='আমি Sylhet Flood Hero খেলছি! '+score+' পয়েন্ট! তুমিও খেলো: https://mdshamimuddin394-glitch.github.io/sylhet-flood-hero/';if(navigator.share) navigator.share({text:t});else prompt('কপি করো:',t)}
+document.getElementById('leftBtn').onclick=()=>moveBoat(-1);
+document.getElementById('rightBtn').onclick=()=>moveBoat(1);
+document.getElementById('rescueBtn').onclick=tryRescue;
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft') moveBoat(-1);if(e.key==='ArrowRight') moveBoat(1);if(e.key===' ') tryRescue();});
+let touchX=null;
+document.getElementById('game').addEventListener('touchstart',e=>touchX=e.touches[0].clientX);
+document.getElementById('game').addEventListener('touchmove',e=>{let x=e.touches[0].clientX;if(touchX){if(x>touchX+20) moveBoat(1);if(x<touchX-20) moveBoat(-1);touchX=x}});
 </script>
 </body>
 </html>
