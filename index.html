@@ -7,7 +7,7 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:'Hind Siliguri',Arial,sans-serif;background:#0a3d62;overflow:hidden;user-select:none}
-#game{position:relative;width:100vw;height:100vh;overflow:hidden;background:linear-gradient(to bottom,#87CEEB 0%,#a8d8f0 35%,#2e86de 35%,#1a6bb3 100%)}
+#game{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:linear-gradient(to bottom,#87CEEB 0%,#a8d8f0 35%,#2e86de 35%,#1a6bb3 100%)}
 #sky{position:absolute;top:0;left:0;width:100%;height:35%;overflow:hidden}
 .cloud{position:absolute;background:white;border-radius:50px;opacity:.9;animation:cloudMove linear infinite}
 @keyframes cloudMove{from{left:-150px}to{left:110%}}
@@ -27,10 +27,10 @@ body{font-family:'Hind Siliguri',Arial,sans-serif;background:#0a3d62;overflow:hi
 @keyframes blink{50%{opacity:.6}}
 .person.rescued{animation:flyUp .6s forwards}
 @keyframes flyUp{to{transform:translateY(-200px) scale(1.5);opacity:0}}
-#boat{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);font-size:78px;z-index:15;transition:left .15s;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));animation:boatBob 1.2s ease-in-out infinite}
+#boat{position:absolute;bottom:150px;left:50%;transform:translateX(-50%);font-size:78px;z-index:15;transition:left .15s;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));animation:boatBob 1.2s ease-in-out infinite}
 @keyframes boatBob{0%,100%{transform:translateX(-50%) rotate(-2deg) translateY(0)}50%{transform:translateX(-50%) rotate(2deg) translateY(-6px)}}
-#boatWake{position:absolute;bottom:85px;left:50%;width:130px;height:14px;background:rgba(255,255,255,.5);border-radius:50%;transform:translateX(-50%)}
-#controls{position:absolute;bottom:0;left:0;width:100%;display:flex;gap:8px;padding:10px;background:rgba(0,0,0,.15);z-index:30}
+#boatWake{position:absolute;bottom:145px;left:50%;width:130px;height:14px;background:rgba(255,255,255,.5);border-radius:50%;transform:translateX(-50%)}
+#controls{position:absolute;bottom:22px;left:10px;right:10px;width:auto;display:flex;gap:8px;padding:10px;background:rgba(0,0,0,.25);border-radius:20px;z-index:30}
 .btn{flex:1;padding:16px 5px;border:none;border-radius:16px;font-size:20px;font-weight:900;cursor:pointer;color:white;box-shadow:0 4px 0 rgba(0,0,0,.3)}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
 #leftBtn{background:#ff6b35}#rescueBtn{background:#2ed573;font-size:22px}#rightBtn{background:#ff6b35}
@@ -57,67 +57,17 @@ body{font-family:'Hind Siliguri',Arial,sans-serif;background:#0a3d62;overflow:hi
 </div>
 <script>
 let score=0,rescued=0,time=60,boatX=50,gameOn=false,timerInt,level=1;
-let people=[
-{emoji:'👶',label:'বাঁচাও!'}, {emoji:'👵',label:'Help!'}, {emoji:'🧕',label:'বাঁচাও!'}, {emoji:'👦',label:'Help!'}, {emoji:'👨‍🦰',label:'বাঁচাও!'}
-];
-function makeSky(){
-let sky=document.getElementById('sky');
-for(let i=0;i<5;i++){let c=document.createElement('div');c.className='cloud';c.style.top=(Math.random()*60)+'px';c.style.width=(70+Math.random()*80)+'px';c.style.height='28px';c.style.animationDuration=(18+Math.random()*15)+'s';sky.appendChild(c)}
-for(let i=0;i<40;i++){let r=document.createElement('div');r.className='rain';r.style.left=(Math.random()*100)+'%';r.style.top=(Math.random()*30)+'%';r.style.animationDelay=(Math.random())+'s';sky.appendChild(r)}
-}
+let people=[{emoji:'👶',label:'বাঁচাও!'},{emoji:'👵',label:'Help!'},{emoji:'🧕',label:'বাঁচাও!'},{emoji:'👦',label:'Help!'},{emoji:'👨‍🦰',label:'বাঁচাও!'}];
+function makeSky(){let sky=document.getElementById('sky');for(let i=0;i<5;i++){let c=document.createElement('div');c.className='cloud';c.style.top=(Math.random()*60)+'px';c.style.width=(70+Math.random()*80)+'px';c.style.height='28px';c.style.animationDuration=(18+Math.random()*15)+'s';sky.appendChild(c)}for(let i=0;i<40;i++){let r=document.createElement('div');r.className='rain';r.style.left=(Math.random()*100)+'%';r.style.top=(Math.random()*30)+'%';r.style.animationDelay=(Math.random())+'s';sky.appendChild(r)}}
 function speak(t){try{let u=new SpeechSynthesisUtterance(t);u.lang='bn-BD';u.rate=1.1;speechSynthesis.speak(u)}catch(e){}}
 function playBeep(){try{let a=new (window.AudioContext||window.webkitAudioContext)();let o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>o.stop(),150)}catch(e){}}
-function spawnPeople(){
-let water=document.getElementById('water');
-water.querySelectorAll('.person').forEach(e=>e.remove());
-people.forEach((p,i)=>{
-let d=document.createElement('div');d.className='person';d.innerHTML=p.emoji+'<span>'+p.label+'</span>';d.style.left=(8+i*18)+'%';d.style.top=(10+Math.random()*30)+'%';d.dataset.idx=i;water.appendChild(d);
-});
-}
+function spawnPeople(){let water=document.getElementById('water');water.querySelectorAll('.person').forEach(e=>e.remove());people.forEach((p,i)=>{let d=document.createElement('div');d.className='person';d.innerHTML=p.emoji+'<span>'+p.label+'</span>';d.style.left=(8+i*18)+'%';d.style.top=(10+Math.random()*30)+'%';d.dataset.idx=i;water.appendChild(d);});}
 function moveBoat(dir){boatX=Math.max(5,Math.min(90,boatX+dir*10));document.getElementById('boat').style.left=boatX+'%';document.getElementById('boatWake').style.left=boatX+'%';}
-function tryRescue(){
-if(!gameOn) return;
-let boat=document.getElementById('boat').getBoundingClientRect();
-let found=false;
-document.querySelectorAll('.person').forEach(p=>{
-let r=p.getBoundingClientRect();
-if(Math.abs(r.left-boat.left)<90 && !p.classList.contains('rescued')){
-p.classList.add('rescued');rescued++;score+=100;found=true;
-setTimeout(()=>p.remove(),600);
-showPop();playBeep();speak('আলহামদুলিল্লাহ, একজনকে বাঁচাইলা!');
-document.getElementById('score').innerText=score;
-document.getElementById('rescued').innerText=rescued;
-if(rescued>=5) winGame();
-}
-});
-if(!found) speak('আরো কাছে যাও ভাই!');
-}
+function tryRescue(){if(!gameOn) return;let boat=document.getElementById('boat').getBoundingClientRect();let found=false;document.querySelectorAll('.person').forEach(p=>{let r=p.getBoundingClientRect();if(Math.abs(r.left-boat.left)<90 && !p.classList.contains('rescued')){p.classList.add('rescued');rescued++;score+=100;found=true;setTimeout(()=>p.remove(),600);showPop();playBeep();speak('আলহামদুলিল্লাহ, একজনকে বাঁচাইলা!');document.getElementById('score').innerText=score;document.getElementById('rescued').innerText=rescued;if(rescued>=5) winGame();}});if(!found) speak('আরো কাছে যাও ভাই!');}
 function showPop(){let s=document.getElementById('scorePop');s.style.opacity=1;s.style.transition='none';s.style.transform='translate(-50%,-50%) scale(1)';setTimeout(()=>{s.style.transition='all .5s';s.style.opacity=0;s.style.transform='translate(-50%,-80%) scale(1.3)'},100)}
-function startGame(){
-document.getElementById('startScreen').style.display='none';gameOn=true;makeSky();spawnPeople();speak('সিলেটে বন্যা, সবাইকে বাঁচাও!');
-timerInt=setInterval(()=>{
-time--;document.getElementById('timer').innerText=time;
-if(time<=10) document.getElementById('timer').style.color='#ff4757';
-if(time<=0) endGame(false);
-},1000);
-}
-function winGame(){
-gameOn=false;clearInterval(timerInt);
-document.getElementById('endScreen').style.display='flex';
-document.getElementById('endEmoji').innerText='🏆🎉';
-document.getElementById('endTitle').innerText='তুমি সিলেটের হিরো!';
-document.getElementById('endText').innerText='৫ জনকে বাঁচাইছো! তুমি আসল হিরো ভাই!';
-document.getElementById('endScore').innerText='Score: '+score;
-speak('অভিনন্দন, তুমি সিলেটের হিরো!');
-}
-function endGame(win){
-gameOn=false;clearInterval(timerInt);
-document.getElementById('endScreen').style.display='flex';
-document.getElementById('endEmoji').innerText='😢';
-document.getElementById('endTitle').innerText='সময় শেষ!';
-document.getElementById('endText').innerText='তুমি '+rescued+' জনকে বাঁচাইছো। আবার চেষ্টা করো!';
-document.getElementById('endScore').innerText='Score: '+score;
-}
+function startGame(){document.getElementById('startScreen').style.display='none';gameOn=true;makeSky();spawnPeople();speak('সিলেটে বন্যা, সবাইকে বাঁচাও!');timerInt=setInterval(()=>{time--;document.getElementById('timer').innerText=time;if(time<=10) document.getElementById('timer').style.color='#ff4757';if(time<=0) endGame(false);},1000);}
+function winGame(){gameOn=false;clearInterval(timerInt);document.getElementById('endScreen').style.display='flex';document.getElementById('endEmoji').innerText='🏆🎉';document.getElementById('endTitle').innerText='তুমি সিলেটের হিরো!';document.getElementById('endText').innerText='৫ জনকে বাঁচাইছো! তুমি আসল হিরো ভাই!';document.getElementById('endScore').innerText='Score: '+score;speak('অভিনন্দন, তুমি সিলেটের হিরো!');}
+function endGame(win){gameOn=false;clearInterval(timerInt);document.getElementById('endScreen').style.display='flex';document.getElementById('endEmoji').innerText='😢';document.getElementById('endTitle').innerText='সময় শেষ!';document.getElementById('endText').innerText='তুমি '+rescued+' জনকে বাঁচাইছো। আবার চেষ্টা করো!';document.getElementById('endScore').innerText='Score: '+score;}
 function shareGame(){let t='আমি Sylhet Flood Hero খেলছি! '+score+' পয়েন্ট! তুমিও খেলো: https://mdshamimuddin394-glitch.github.io/sylhet-flood-hero/';if(navigator.share) navigator.share({text:t});else prompt('কপি করো:',t)}
 document.getElementById('leftBtn').onclick=()=>moveBoat(-1);
 document.getElementById('rightBtn').onclick=()=>moveBoat(1);
